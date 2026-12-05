@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}JobTech{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'jobs/stayle.css' %}">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-inner">
+            <a href="{% url 'jobs:list' %}" class="logo">Job<span>Tech</span></a>
+            <nav class="nav">
+                <a href="{% url 'jobs:list' %}">Vakansiyalar</a>
+                {% if user.is_authenticated %}
+                    {% if user.role == 'employer' %}
+                        <a href="{% url 'jobs:my_vacancies' %}">Mening vakansiyalarim</a>
+                        <a href="{% url 'jobs:company_edit' %}">Kompaniya</a>
+                    {% else %}
+                        <a href="{% url 'jobs:my_applications' %}">Arizalarim</a>
+                        <a href="{% url 'jobs:resume_edit' %}">Rezyume</a>
+                    {% endif %}
+                    <span class="nav-user">{{ user.username }} ({{ user.get_role_display }})</span>
+                    <form method="post" action="{% url 'users:logout' %}" class="logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="link-btn">Chiqish</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'users:login' %}">Kirish</a>
+                    <a href="{% url 'users:register' %}" class="btn btn-small">Ro'yxatdan o'tish</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">© 2026 JobTech. Ish va kadrlar platformasi.</div>
+    </footer>
+</body>
+</html>

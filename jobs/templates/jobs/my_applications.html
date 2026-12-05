@@ -1,0 +1,24 @@
+{% extends "jobs/base.html" %}
+
+{% block title %}Mening arizalarim | JobTech{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Mening arizalarim</h1>
+    <a href="{% url 'jobs:resume_edit' %}" class="btn btn-light">Rezyume</a>
+</div>
+
+<div class="list">
+    {% for a in applications %}
+    <div class="row">
+        <div>
+            <a href="{% url 'jobs:detail' a.vacancy.pk %}" class="row-title">{{ a.vacancy.title }}</a>
+            <p class="muted">{{ a.vacancy.company.name }} · {{ a.created_at|date:"d.m.Y" }}</p>
+        </div>
+        <span class="badge status-{{ a.status }}">{{ a.get_status_display }}</span>
+    </div>
+    {% empty %}
+    <p class="empty">Hali ariza topshirmagansiz. <a href="{% url 'jobs:list' %}" class="link">Vakansiyalarni ko'rish</a></p>
+    {% endfor %}
+</div>
+{% endblock %}

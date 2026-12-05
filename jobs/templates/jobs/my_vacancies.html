@@ -1,0 +1,39 @@
+{% extends "jobs/base.html" %}
+
+{% block title %}Mening vakansiyalarim | JobTech{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Mening vakansiyalarim</h1>
+    <a href="{% url 'jobs:vacancy_create' %}" class="btn">+ Vakansiya joylash</a>
+</div>
+
+{% if not company %}
+    <p class="empty">
+        Avval <a href="{% url 'jobs:company_edit' %}" class="link">kompaniya profilini</a> to'ldiring.
+    </p>
+{% else %}
+    <div class="list">
+        {% for v in vacancies %}
+        <div class="row">
+            <div>
+                <span class="row-title">{{ v.title }}</span>
+                <span class="badge {% if v.is_active %}badge-on{% else %}badge-off{% endif %}">
+                    {% if v.is_active %}Faol{% else %}Faol emas{% endif %}
+                </span>
+                <p class="muted">Kelgan arizalar: {{ v.app_count }}</p>
+            </div>
+            <div class="row-actions">
+                {% if v.is_active %}
+                    <a href="{% url 'jobs:detail' v.pk %}" class="btn btn-light">Ko'rish</a>
+                {% endif %}
+                <a href="{% url 'jobs:vacancy_applications' v.pk %}" class="btn btn-light">Arizalar ({{ v.app_count }})</a>
+                <a href="{% url 'jobs:vacancy_edit' v.pk %}" class="btn">Tahrirlash</a>
+            </div>
+        </div>
+        {% empty %}
+        <p class="empty">Hali vakansiya joylamagansiz.</p>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

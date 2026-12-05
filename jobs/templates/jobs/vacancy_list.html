@@ -1,0 +1,44 @@
+{% extends "jobs/base.html" %}
+
+{% block title %}Vakansiyalar | JobTech{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>O'zingizga mos ishni toping</h1>
+    <p>Eng yaxshi kompaniyalardan yangi vakansiyalar</p>
+</section>
+
+<h2 class="section-title">Yangi vakansiyalar ({{ vacancies|length }})</h2>
+
+<div class="cards">
+    {% for v in vacancies %}
+    <article class="card">
+        <h3 class="card-title">
+            <a href="{% url 'jobs:detail' v.pk %}">{{ v.title }}</a>
+        </h3>
+        <p class="card-company">{{ v.company.name }}</p>
+
+        <div class="tags">
+            {% if v.city %}<span class="tag">{{ v.city }}</span>{% endif %}
+            {% for skill in v.skills.all %}
+                <span class="tag tag-skill">{{ skill.name }}</span>
+            {% endfor %}
+        </div>
+
+        <p class="salary">
+            {% if v.salary_min and v.salary_max %}
+                {{ v.salary_min }} – {{ v.salary_max }} so'm
+            {% elif v.salary_min %}
+                {{ v.salary_min }} so'mdan
+            {% else %}
+                Maosh kelishiladi
+            {% endif %}
+        </p>
+
+        <a href="{% url 'jobs:detail' v.pk %}" class="btn">Batafsil</a>
+    </article>
+    {% empty %}
+    <p class="empty">Hozircha vakansiyalar yo'q.</p>
+    {% endfor %}
+</div>
+{% endblock %}

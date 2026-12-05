@@ -1,0 +1,25 @@
+{% extends "jobs/base.html" %}
+
+{% block title %}Kirish | JobTech{% endblock %}
+
+{% block content %}
+<div class="auth-box">
+    <h1>Kirish</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <p class="error">Login yoki parol noto'g'ri.</p>
+        {% endif %}
+        {% for field in form %}
+        <div class="field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-big">Kirish</button>
+    </form>
+
+    <p class="auth-switch">Akkauntingiz yo'qmi? <a href="{% url 'users:register' %}">Ro'yxatdan o'tish</a></p>
+</div>
+{% endblock %}

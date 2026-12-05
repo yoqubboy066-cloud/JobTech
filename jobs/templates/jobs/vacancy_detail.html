@@ -1,0 +1,66 @@
+{% extends "jobs/base.html" %}
+
+{% block title %}{{ vacancy.title }} | JobTech{% endblock %}
+
+{% block content %}
+<a href="{% url 'jobs:list' %}" class="back">← Barcha vakansiyalar</a>
+
+<article class="detail">
+    <h1>{{ vacancy.title }}</h1>
+    <p class="card-company">{{ vacancy.company.name }}</p>
+
+    <div class="tags">
+        {% if vacancy.city %}<span class="tag">{{ vacancy.city }}</span>{% endif %}
+        {% for skill in vacancy.skills.all %}
+            <span class="tag tag-skill">{{ skill.name }}</span>
+        {% endfor %}
+    </div>
+
+    <p class="salary">
+        {% if vacancy.salary_min and vacancy.salary_max %}
+            {{ vacancy.salary_min }} – {{ vacancy.salary_max }} so'm
+        {% elif vacancy.salary_min %}
+            {{ vacancy.salary_min }} so'mdan
+        {% else %}
+            Maosh kelishiladi
+        {% endif %}
+    </p>
+
+    <h2>Tavsif</h2>
+    <p>{{ vacancy.description|linebreaksbr }}</p>
+
+    {% if vacancy.requirements %}
+    <h2>Talablar</h2>
+    <p>{{ vacancy.requirements|linebreaksbr }}</p>
+    {% endif %}
+
+        <div class="apply-box">
+        {% if not user.is_authenticated %}
+            <p>Ariza topshirish uchun
+                <a href="{% url 'users:login' %}" class="link">kiring</a> yoki
+                <a href="{% url 'users:register' %}" class="link">ro'yxatdan o'ting</a>.
+            </p>
+        {% elif user.role == 'job_seeker' %}
+            {% if already_applied %}
+                <span class="badge badge-on">Ariza topshirilgan</span>
+                <a href="{% url 'jobs:my_applications' %}" class="link">Arizalarimni ko'rish</a>
+            {% elif not has_resume %}
+                <p>Ariza topshirishdan oldin
+                    <a href="{% url 'jobs:resume_edit' %}" class="link">rezyume yarating</a>.
+                </p>
+            {% else %}
+                <form method="post" action="{% url 'jobs:vacancy_apply' vacancy.pk %}">
+                    {% csrf_token %}
+                    <div class="field">
+                        <label for="{{ form.cover_letter.id_for_label }}">{{ form.cover_letter.label }}</label>
+                        {{ form.cover_letter }}
+                    </div>
+                    <button type="submit" class="btn btn-big">Ariza topshirish</button>
+                </form>
+            {% endif %}
+        {% else %}
+            <p class="muted">Ish beruvchi akkaunti bilan ariza topshirib bo'lmaydi.</p>
+        {% endif %}
+    </div>
+</article>
+{% endblock %}
